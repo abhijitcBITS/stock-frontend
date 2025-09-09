@@ -1,0 +1,93 @@
+<div class="container">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <h2 class="title">{{ title() }}</h2>
+      <div class="spacer"></div>
+      <div class="live" [class.off]="!connected">
+        <span class="dot" [class.off]="!connected"></span>
+        {{ connected ? 'Live' : 'Offline' }}
+      </div>
+      <div class="controls">
+        <label>
+          Symbol:
+          <select [ngModel]="symbol" (ngModelChange)="onSymbolChange($event)">
+            <option *ngFor="let s of symbols" [value]="s">{{ s }}</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button class="btn" (click)="onConnect()" [disabled]="connected">Connect</button>
+        <button class="btn ghost" (click)="onDisconnect()" [disabled]="!connected">
+          Disconnect
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div>
+      <div class="info" *ngIf="latest as t">
+        <div class="card">
+          <div><b>Symbol:</b> {{ t.symbol }}</div>
+          <div class="badge price-badge {{ priceTrend }}">
+            <span><b>Price:</b> {{ t.price | number : '1.2-2' }}</span>
+            <span *ngIf="priceTrend !== 'flat'"
+              >{{ priceTrend === 'up' ? '▲' : '▼' }} {{ delta | number : '1.2-2' }} ({{
+                deltaPct | number : '1.2-2'
+              }}%)</span
+            >
+            <span *ngIf="priceTrend === 'flat'">—</span>
+          </div>
+          <div><b>Open:</b> {{ t.ohlc?.open }}</div>
+          <div><b>High:</b> {{ t.ohlc?.high }}</div>
+          <div><b>Low:</b> {{ t.ohlc?.low }}</div>
+          <div><b>Close:</b> {{ t.ohlc?.close }}</div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-wrapper">
+          <canvas baseChart [data]="lineChartData" [options]="lineChartOptions" [type]="'line'">
+          </canvas>
+        </div>
+      </div>
+    </div>
+    <div class="table-card" *ngIf="symbolEntries?.length">
+      <div class="table-title">Market overview</div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th class="num">Price</th>
+            <th class="num">Open</th>
+            <th class="num">High</th>
+            <th class="num">Low</th>
+            <th class="num">Close</th>
+            <th class="num">Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let e of symbolEntries">
+            <td>
+              <b>{{ e[0] }}</b>
+            </td>
+            <td
+              class="num trend"
+              [class.up]="e[1].trend === 'up'"
+              [class.down]="e[1].trend === 'down'"
+            >
+              <span class="arrow" *ngIf="e[1].trend !== 'flat'">{{
+                e[1].trend === 'up' ? '▲' : '▼'
+              }}</span>
+              {{ e[1].price | number : '1.2-2' }}
+            </td>
+            <td class="num">{{ e[1].ohlc?.open ?? '-' }}</td>
+            <td class="num">{{ e[1].ohlc?.high ?? '-' }}</td>
+            <td class="num">{{ e[1].ohlc?.low ?? '-' }}</td>
+            <td class="num">{{ e[1].ohlc?.close ?? '-' }}</td>
+            <td class="num">{{ e[1].ts | date : 'shortTime' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
