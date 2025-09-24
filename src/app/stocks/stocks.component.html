@@ -84,7 +84,7 @@
             <td class="num">{{ e[1].ohlc?.high ?? '-' }}</td>
             <td class="num">{{ e[1].ohlc?.low ?? '-' }}</td>
             <td class="num">{{ e[1].ohlc?.close ?? '-' }}</td>
-            <td class="num">{{ e[1].ts | date : 'shortTime' }}</td>
+            <td class="num">{{ e[1].ts | date : 'HH:mm:ss' }}</td>
           </tr>
         </tbody>
       </table>
